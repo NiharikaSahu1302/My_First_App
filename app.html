@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netraa Authentication</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 5% 5%, #073354 0%, transparent 30%),
+        radial-gradient(ellipse at 95% 95%, #321348 0%, transparent 30%),
+        #070d1c;
+    color: #fff;
+}
+
+/* Background grid */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 35px 30px 32px;
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        rgba(10, 29, 48, 0.97),
+        rgba(24, 17, 46, 0.98)
+    );
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    box-shadow:
+        0 0 25px rgba(0, 183, 255, 0.12),
+        0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    padding: 1.5px;
+    background: linear-gradient(
+        135deg,
+        #00e5ff,
+        #2563eb,
+        #7c3aed,
+        #ec4899
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* Header */
+.brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.logo {
+    width: 46px;
+    height: 48px;
+    position: relative;
+    background: linear-gradient(145deg, #ff5b39, #ff7a22);
+    clip-path: polygon(50% 0%, 100% 28%, 100% 72%,
+                       50% 100%, 0 72%, 0 28%);
+}
+
+.logo::before {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 36px;
+    background: #0b1930;
+    left: 15px;
+    top: 6px;
+    transform: skewY(-15deg);
+    border-radius: 50%;
+}
+
+.logo::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: #ff8a31;
+    border-radius: 50%;
+    top: 19px;
+    left: 19px;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-text h1 {
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.brand-text small {
+    font-size: 9px;
+    letter-spacing: 1.6px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-top: 4px;
+}
+
+/* Status icon */
+.status-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 30px 0 20px;
+}
+
+.status-icon {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.error-icon {
+    color: #fff;
+    background: radial-gradient(circle, #ff414d, #e92836);
+    box-shadow:
+        0 0 0 10px rgba(255, 50, 70, 0.10),
+        0 0 0 1px rgba(255, 70, 70, 0.4);
+}
+
+.success-icon {
+    color: #fff;
+    background: radial-gradient(circle, #20d27c, #09a85d);
+    box-shadow:
+        0 0 0 10px rgba(16, 185, 129, 0.12),
+        0 0 0 1px rgba(16, 185, 129, 0.4);
+}
+
+/* Content */
+.content {
+    text-align: center;
+}
+
+.content h2 {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.message {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #cbd5e1;
+}
+
+/* Error info */
+.info-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 14px 16px;
+    margin-top: 25px;
+    border-radius: 12px;
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.info-icon {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    border: 2px solid #818cf8;
+    color: #818cf8;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* Buttons */
+.btn {
+    margin-top: 25px;
+    padding: 13px 28px;
+    min-width: 210px;
+    border: none;
+    border-radius: 30px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: linear-gradient(120deg, #06b6d4, #2563eb, #4f46e5);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* Success progress */
+.progress-track {
+    height: 8px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.08);
+    margin-top: 30px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #06b6d4, #10b981, #60a5fa);
+    animation: progressGlow 2s infinite alternate;
+}
+
+@keyframes progressGlow {
+    from {
+        box-shadow: 0 0 5px rgba(16,185,129,0.3);
+    }
+    to {
+        box-shadow: 0 0 15px rgba(16,185,129,0.6);
+    }
+}
+
+/* Steps */
+.steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.step-dot {
+    width: 9px;
+    height: 9px;
+    background: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(16,185,129,0.6);
+}
+
+.step-line {
+    width: 22px;
+    height: 1px;
+    background: rgba(16,185,129,0.6);
+}
+
+/* Hidden state */
+.hidden {
+    display: none;
+}
+
+/* Demo switch */
+.demo-controls {
+    position: fixed;
+    bottom: 15px;
+    display: flex;
+    gap: 10px;
+    z-index: 5;
+}
+
+.demo-controls button {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #94a3b8;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.demo-controls button:hover {
+    background: rgba(255,255,255,0.12);
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .container {
+        padding: 15px;
+    }
+
+    .card {
+        padding: 25px 20px;
+    }
+
+    .content h2 {
+        font-size: 21px;
+    }
+
+    .steps {
+        gap: 6px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- FAILURE PAGE -->
+    <div class="card" id="failurePage">
+
+        <div class="brand">
+            <div class="logo"></div>
+            <div class="brand-text">
+                <h1>netraa</h1>
+                <small>BUILT TO OBSERVE</small>
+            </div>
+        </div>
+
+        <div class="status-wrapper">
+            <div class="status-icon error-icon">!</div>
+        </div>
+
+        <div class="content">
+            <h2>Authentication Failed</h2>
+
+            <p class="message">
+                Your account (User ID: <strong>EMP1111</strong>)
+                has not been provisioned in Netraa.
+                Please contact your system administrator.
+            </p>
+        </div>
+
+        <div class="info-box">
+            <div class="info-icon">i</div>
+            <div>
+                If you believe this is an error,
+                reach out to your administrator.
+            </div>
+        </div>
+
+        <div style="text-align:center">
+            <button class="btn" onclick="returnToLogin()">
+                &#8592; &nbsp;Return to Login
+            </button>
+        </div>
+
+    </div>
+
+    <!-- SUCCESS PAGE -->
+    <div class="card hidden" id="successPage">
+
+        <div class="brand">
+            <div class="logo"></div>
+            <div class="brand-text">
+                <h1>netraa</h1>
+                <small>BUILT TO OBSERVE</small>
+            </div>
+        </div>
+
+        <div class="status-wrapper">
+            <div class="status-icon success-icon">&#10003;</div>
+        </div>
+
+        <div class="content">
+            <h2>Authentication Successful</h2>
+
+            <p class="message">
+                You will be redirected to Netraa shortly...
+            </p>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-bar"></div>
+        </div>
+
+        <div class="steps">
+            <div class="step">
+                <span class="step-dot"></span>
+                Verify Identity
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="step">
+                <span class="step-dot"></span>
+                Load Session
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="step">
+                <span class="step-dot"></span>
+                Launch Netraa
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Preview controls -->
+<div class="demo-controls">
+    <button onclick="showFailure()">Preview Failure</button>
+    <button onclick="showSuccess()">Preview Success</button>
+</div>
+
+<script>
+function showFailure() {
+    document.getElementById("failurePage").classList.remove("hidden");
+    document.getElementById("successPage").classList.add("hidden");
+}
+
+function showSuccess() {
+    document.getElementById("successPage").classList.remove("hidden");
+    document.getElementById("failurePage").classList.add("hidden");
+}
+
+function returnToLogin() {
+    // Replace with your actual login URL
+    window.location.href = "/login";
+}
+</script>
+
+</body>
+</html>
